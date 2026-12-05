@@ -36,7 +36,7 @@ jobs:
           go-version: "1.26"
           cache: true
       - name: Check formatting
-        run: test -z "$(gofmt -l $(git ls-files '*.go'))"
+        run: test -z "$(git ls-files -z '*.go' | xargs -0 gofmt -l)"
       - name: Check module files
         run: |
           go mod verify
@@ -96,6 +96,7 @@ jobs:
           fail-on-empty: true
 
   quality:
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
     name: Quality
     permissions:
       contents: read
